@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-c="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voxmira – Voice typing for Windows | HeyMira</title>
+<meta name="description" content="Voxmira: Hold a key, speak, release – your text appears right where your cursor is. 100% offline voice typing for Windows.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Voxmira – Voice typing for Windows">
+<meta property="og:description" content="Hold. Speak. Release. Your text appears where you type. 100% offline.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HeyMira">
+<meta property="og:image" content="https://heymira-apps.com/voxmira/img/werbebild-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/voxmira.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../hm.css?v=2">
+<link rel="stylesheet" href="style.css?v=21">
+<script src="texte.js?v=2"></script>
+<script src="../hm.js?v=5"></script>
+<script src="config.js?v=8"></script>
+</head>
+<body>
+<main>
+  <section class="hero wrap">
+    <h1><span data-t="v0">Hold.<br><mark>Speak.</mark><br>Release.</span></h1>
+    <div class="intro">
+      <p data-t="v1">Your text appears right where your cursor is – in any app. No internet, no account, no cloud.</p>
+      <p class="aktionen"><a class="btn" data-store><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span data-t="v2">Get it from Microsoft Store</span></a></p>
+      <p class="note" data-t="v3">Free 7-day trial · for Windows 10 and 11</p>
+    </div>
+  </section>
+
+  <section class="screen wrap" aria-label="Demo">
+    <!-- Vorführung „So funktioniert Voxmira“ (film.js) -->
+    <div class="film" id="film" aria-label="Vorführung / Demo">
+      <div class="stage">
+        <div class="vbar idle" id="fBar"><div class="dot"></div><b id="fStatus"></b><span id="fLive"></span><div class="lvl"><i id="fLvl"></i></div></div>
+        <div class="chat">
+          <div class="chead"><div class="av">M</div><div><b>Mira</b><small id="fOnline">online</small></div></div>
+          <div class="cmsgs" id="fMsgs"></div>
+          <div class="cin"><span class="ph" id="fPh"></span><span class="itext empty" id="fInput"></span><span class="caret"></span><span class="sendb">➤</span></div>
+          <div class="fover" id="fOver"></div>
+        </div>
+        <div class="under">
+          <div class="bubble" id="fBubble"><span class="waves"><i></i><i></i><i></i><i></i></span><span id="fSaid"></span></div>
+          <div class="keys" id="fKeys">
+            <span class="hands" id="fHands"></span>
+            <kbd data-k="shift">⇧ Shift</kbd><kbd data-k="back">⌫</kbd><kbd data-k="enter">Enter ↵</kbd><kbd data-k="ctrl" class="main" id="fCtrl">Strg</kbd>
+          </div>
+        </div>
+        <div class="flogo" id="fLogo"><img src="../img/voxmira.svg" alt=""><b>Voxmira</b><p id="fPunch"></p></div>
+        <div class="fend" id="fEnd"><button class="btn ghost" id="fNext"></button></div>
+      </div>
+      <div class="subs"><p id="fSub"></p><small id="fHint"></small></div>
+      <div class="fctrl">
+        <div class="segs" id="fSegs"><button aria-label="1"><i></i></button><button aria-label="2"><i></i></button><button aria-label="3"><i></i></button><button aria-label="4"><i></i></button><button aria-label="5"><i></i></button></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="band" aria-hidden="true"><div>
+    <span data-t="v4">Offline</span>
+    <span data-t="v5">Fast</span>
+    <span data-t="v6">Clean text</span>
+    <span data-t="v7">Everywhere</span>
+  </div></div>
+
+  <section class="cards wrap">
+    <article class="card big">
+      <h2 data-t="v8">One key.</h2>
+      <p data-t="v9">Hold the right Ctrl key, speak, let go. The text lands where your cursor is. No windows, no switching, no copying.</p>
+      <p class="keys"><kbd><span data-t="v10">Ctrl</span></kbd><kbd>⇧ Shift</kbd><kbd>Enter ↵</kbd></p>
+    </article>
+    <article class="card">
+      <h2 data-t="v11">Offline.</h2>
+      <p data-t="v12">Recognition runs on your PC. Your voice and your texts never leave it.</p>
+    </article>
+    <article class="card">
+      <h2 data-t="v13">Fast.</h2>
+      <p data-t="v14">With your graphics card, a whole paragraph is usually done in under a second.</p>
+    </article>
+    <article class="card">
+      <h2 data-t="v15">Clean.</h2>
+      <p data-t="v16">“Um” and “uh” disappear, punctuation is added for you.</p>
+    </article>
+    <article class="card">
+      <h2 data-t="v17">Everywhere.</h2>
+      <p data-t="v18">Word, mail, browser, WhatsApp, Teams, Discord – anywhere you can type.</p>
+    </article>
+    <article class="card">
+      <h2 data-t="v19">Translates.</h2>
+      <p data-t="v20">Hold Shift as well: you speak German and Voxmira writes English.</p>
+    </article>
+    <article class="card">
+      <h2 data-t="v21">7 days free.</h2>
+      <p data-t="v22">Try everything first, without limits. Then you decide.</p>
+    </article>
+  </section>
+
+  <section class="work wrap">
+    <h2 data-t="v23">Thought through.</h2>
+    <p data-t="v24">Hands-free mode for long texts, custom words, history and a wizard that sets everything up in a minute.</p>
+    <article class="feat"><div class="ft"><h3 data-t="v25">Set up in one minute.</h3><p data-t="v26">A short wizard guides you through language, microphone and the right model for your PC – with a little demo of how Voxmira works.</p></div>
+      <div><img lang="de" src="img/app-wizard-de.png" alt="Einrichtungs-Assistent" loading="lazy"><img lang="en" src="img/app-wizard-en.png" alt="Setup wizard" loading="lazy"></div></article>
+    <article class="feat"><div class="ft"><h3 data-t="v27">Fits your PC.</h3><p data-t="v28">Voxmira checks your PC and recommends the best level. Recognition runs on your graphics card – no account, no cloud.</p></div>
+      <div><img lang="de" src="img/app-erkennung-de.png" alt="Erkennung und PC-Prüfung" loading="lazy"><img lang="en" src="img/app-erkennung-en.png" alt="Recognition and PC check" loading="lazy"></div></article>
+    <article class="feat"><div class="ft"><h3 data-t="v29">See how much time you save.</h3><p data-t="v30">The statistics show how many minutes of typing Voxmira has saved you. Only numbers are stored, never your texts.</p></div>
+      <div><img lang="de" src="img/app-statistik-de.png" alt="Statistik" loading="lazy"><img lang="en" src="img/app-statistik-en.png" alt="Statistics" loading="lazy"></div></article>
+  </section>
+
+  <section class="private wrap">
+    <h2 data-t="v31">Your voice is <mark>yours.</mark></h2>
+    <p data-t="v32">Recordings are discarded after recognition, key presses are only used to detect the push-to-talk key and are never stored. No account, no ads, no analytics.</p>
+    <a class="pill" href="../datenschutz.html"><span data-t="v33">Read the privacy notes</span></a>
+  </section>
+
+  <section class="faqs wrap">
+    <h2 data-t="v34">Questions.</h2>
+    <details><summary><span data-t="v35">Does Voxmira need the internet?</span></summary><p data-t="v36">Only once: during setup, Voxmira downloads the speech model (57–547 MB depending on the level). After that, everything works completely offline.</p></details>
+    <details><summary><span data-t="v37">Which languages does Voxmira understand?</span></summary><p data-t="v38">German and English – or both with automatic detection. Hold Shift as well and Voxmira translates what you say straight into English.</p></details>
+    <details><summary><span data-t="v39">Will it run on my PC?</span></summary><p data-t="v40">Windows 10 (version 2004 or later) or Windows 11, 64-bit, at least 4 GB RAM (8 GB recommended) and a microphone. Voxmira is fastest with a graphics card; older PCs use the processor.</p></details>
+    <details><summary><span data-t="v41">What happens to my data?</span></summary><p data-t="v42">Nothing – they stay on your PC. Details in the <a href="../datenschutz.html">privacy policy</a>.</p></details>
+    <details><summary><span data-t="v43">How much does it cost?</span></summary><p data-t="v44">You can try Voxmira free for 7 days without limits. After that, you buy it in the Microsoft Store.</p></details>
+    <details><summary><span data-t="v45">I have a problem or an idea.</span></summary><p data-t="v46">Write to us at <a data-mail href="mailto:support@heymira-apps.com">support@heymira-apps.com</a>. In Voxmira under “Help &amp; feedback” you can also create a diagnostic report.</p></details>
+  </section>
+
+  <section class="end wrap">
+    <img src="../img/voxmira.svg" alt="Voxmira" width="168" height="168">
+    <h2 data-t="v47">Try it. <mark>Free for 7 days.</mark></h2>
+    <p data-t="v48">Every feature, right away.</p>
+    <a class="btn" data-store><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span data-t="v49">Get it from Microsoft Store</span></a>
+  </section>
+</main>
+<script src="film.js?v=12"></script>
+</body>
+</html>
