@@ -1,115 +1,726 @@
 <!DOCTYPE html>
-<html lang="en" data-c="en">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>HeyMira – small apps for Windows and Mac</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="HeyMira is the family behind Voxmira and Shotmira: small apps for Windows and Mac that do one thing properly. Offline, no account. / Kleine Programme für Windows und Mac, die genau eine Sache richtig machen.">
-<meta name="theme-color" content="#000000">
+<title>HeyMira – There's an easier way.</title>
+<meta name="description" content="HeyMira: Voxmira types what you say, Shotmira shows what you mean. Small apps for Windows and Mac. No account, no ads.">
+<meta name="theme-color" content="#0E0C17">
 <meta property="og:type" content="website">
 <meta property="og:title" content="HeyMira – There's an easier way.">
 <meta property="og:url" content="https://heymira-apps.com/">
 <meta property="og:image" content="https://heymira-apps.com/img/vorschau.png">
 <link rel="icon" type="image/svg+xml" href="img/mira.svg">
-<link rel="stylesheet" href="hm.css?v=2">
-<link rel="stylesheet" href="style.css?v=5">
-<script src="texte.js?v=2"></script>
-<script src="hm.js?v=5"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:B;font-weight:200 800;font-display:swap;src:url(fonts/bricolage-latin.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--nacht:#0E0C17;--lila:#34199B;--gelb:#FFC400;--tinte:#17130A}
+body{background:var(--nacht);color:#fff;font-family:B,"Segoe UI",sans-serif;overflow-x:clip}
+
+/* Hintergrund: jede neue Farbe öffnet sich als Kreis aus dem Endpunkt der Linie */
+.grund{position:fixed;inset:0;z-index:0;clip-path:circle(0 at 90% 60%)}
+.grund.lila{background:radial-gradient(120% 90% at 50% 0%,#4B2BC4,var(--lila) 55%,#1A0E4A)}
+.grund.gelb{background:radial-gradient(120% 90% at 50% 0%,#FFDA4A,var(--gelb) 55%,#F0A800)}
+.grund.nacht{background:var(--nacht)}
+.licht{position:fixed;width:70vmax;height:70vmax;border-radius:50%;opacity:.34;z-index:0;animation:treiben 14s ease-in-out infinite alternate}
+.licht.l{left:-30vmax;top:5vh;background:radial-gradient(closest-side,#7B5CFF,transparent)}
+.licht.r{right:-32vmax;bottom:-30vmax;background:radial-gradient(closest-side,#FFB000,transparent);animation-delay:-7s}
+@keyframes treiben{to{transform:translate3d(6vmax,-4vmax,0) scale(1.15)}}
+#linie{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+main{position:relative;z-index:1}
+
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:4px;padding:6px;border-radius:99px;background:rgba(20,18,30,.74);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.3);white-space:nowrap}
+nav a{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;border-radius:99px}
+nav a:hover{background:rgba(255,255,255,.12)}
+nav .marke{display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:-.05em;padding-left:8px}
+nav .marke img{width:26px;height:26px;border-radius:7px}
+nav .marke i{font-style:normal;font-weight:300;color:#A9A7B8}
+#pause{position:fixed;right:18px;bottom:18px;z-index:9;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(20,18,30,.75);color:#fff;font:700 14px B,sans-serif;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+.kapitel{position:relative}
+#start{height:240vh}#vox{height:320vh}#shot{height:460vh;color:var(--tinte)}
+.buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+h1,h2{text-align:center;font-weight:800;letter-spacing:-.035em;line-height:.98;padding:0 18px;text-wrap:balance}
+h1{position:absolute;left:0;right:0;top:24%;font-size:clamp(46px,8.4vw,132px)}
+h2{font-size:clamp(40px,6.6vw,98px)}
+.buehne h2{position:absolute;left:0;right:0;top:13%}
+.name{position:absolute;top:10%;left:0;right:0;text-align:center;font-size:clamp(17px,1.6vw,22px);font-weight:800;letter-spacing:-.03em}
+.name i{font-style:normal;font-weight:300;opacity:.7}
+.sub{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-size:clamp(16px,1.6vw,22px);padding:0 80px;line-height:1.35;text-wrap:balance}
+#start .sub{bottom:11%;color:#C9C7D6}
+h1 span{display:inline-block;opacity:0;transform:translateY(.5em) rotate(3deg);filter:blur(10px);animation:rein .9s cubic-bezier(.16,1,.3,1) forwards}
+h1 span:nth-child(2){animation-delay:.12s}h1 span:nth-child(3){animation-delay:.24s}h1 span:nth-child(4){animation-delay:.36s}
+@keyframes rein{to{opacity:1;transform:none;filter:none}}
+
+/* Fenster */
+.szene{position:absolute;left:50%;top:40%;width:min(760px,90vw);transform-origin:50% 100%;will-change:transform;z-index:3}
+.fenster{position:relative;background:#F6F5FA;color:#1B1924;border-radius:18px;box-shadow:0 60px 110px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.3);overflow:hidden}
+.fenster::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.55),transparent 28%)}
+.kopf{display:flex;align-items:center;gap:8px;padding:11px 18px;background:#E8E6F0;font-size:14px;font-weight:600}
+.kopf b{margin-left:auto;font-weight:400;letter-spacing:.5em;color:#6B687A}
+.blatt{position:relative;padding:18px 26px 22px;font-size:clamp(16px,1.8vw,22px);line-height:1.45}
+.klein{display:block;font-size:14px;color:#77748A;border-bottom:1px solid #DDDAE8;padding-bottom:8px;margin-bottom:12px}
+.mitte{display:flex;justify-content:center;margin-top:14px}
+
+/* Voxmira */
+#vox .blatt{min-height:clamp(140px,22vh,210px)}
+.roh{position:absolute;left:0;right:0;top:26.5%;text-align:center;font-size:clamp(14px,1.5vw,19px);opacity:.65;padding:0 20px;min-height:1.4em;font-style:italic}
+.cursor{display:inline-block;width:3px;height:1.1em;background:#6A48F5;vertical-align:-.2em;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.taste{display:inline-flex;align-items:center;gap:10px;padding:11px 22px;border-radius:14px;background:#241266;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 5px 0 rgba(0,0,0,.35);font:600 15px B,sans-serif;cursor:pointer;user-select:none;touch-action:none}
+.taste i{width:10px;height:10px;border-radius:50%;background:#8B86A8}
+.taste.an{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35);background:#fff;color:#2A1670}
+.taste.an i{background:#FF3D6E}
+
+/* Shotmira */
+#shot .blatt{cursor:crosshair;user-select:none}
+.zeile{display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid #E4E1EE;padding:5px 4px;position:relative}
+.zeile>span,.zeile>b{position:relative}em{font-style:normal}
+.marker{position:absolute;inset:3px 0;background:#8CF5B5;border-radius:4px;transform:scaleX(var(--m,0));transform-origin:left}
+.privat{display:inline-block;cursor:pointer}
+.privat::after{content:"";position:absolute;inset:6% -4px;background:#121014;border-radius:4px;transform:scaleX(var(--schwarz,0));transform-origin:left;transition:transform .25s}
+.privat.an::after{transform:scaleX(1)}
+.zahl{display:flex;justify-content:flex-end;margin-top:14px}
+.knopf{position:relative;background:#1B1924;color:#fff;border-radius:10px;padding:8px 20px;font-weight:600;font-size:.85em}
+.pfeil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.nr{position:absolute;width:28px;height:28px;border-radius:50%;background:#FF3D5A;color:#fff;font:800 15px/28px B,sans-serif;font-style:normal;text-align:center;transform:scale(var(--n,0));transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+.n1{left:calc(100% + 10px);top:50%;margin-top:-14px}.n2{right:-13px;top:-13px}
+#wahl{position:absolute;border:3px dashed #17130A;background:rgba(255,196,0,.18);display:none;pointer-events:none;z-index:2}
+.leiste{display:flex;justify-content:center;gap:6px;margin:14px auto 0;flex-wrap:wrap}
+.leiste span{padding:7px 14px;border-radius:99px;background:rgba(23,19,10,.1);font-size:14px;font-weight:600;transition:.25s}
+.leiste span.an{background:var(--tinte);color:var(--gelb);transform:translateY(-3px)}
+#blitz{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
+.foto{position:absolute;width:max(230px,min(340px,calc((100vw - 760px)/2 - 18px)));right:1.2vw;bottom:11%;background:#fff;color:#1B1924;border-radius:18px 18px 4px 18px;padding:10px;box-shadow:0 30px 60px rgba(60,40,0,.4);opacity:0;font-size:13px;z-index:4}
+.foto .bild{border:3px solid var(--gelb);border-radius:10px;overflow:hidden;position:relative;min-height:60px}
+.foto .bild>div{padding:10px 12px;line-height:1.6}
+.foto s{display:inline-block;width:8.5em;height:.95em;background:#121014;border-radius:3px;vertical-align:-.1em}
+.foto p{padding:9px 6px 2px;font-size:15px;font-weight:600}
+.foto.eigen{opacity:1!important;transform:rotate(3deg)!important}
+
+/* Noch mehr drin */
+.mehr{padding:12vh 24px 14vh;max-width:1140px;margin:0 auto}
+.mehr h2{margin-bottom:46px}
+.mehr.hell{color:var(--tinte)}
+.karten{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.karte{border-radius:24px;padding:24px;min-height:230px;display:flex;flex-direction:column;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);opacity:0;transform:translateY(46px) scale(.96);transition:opacity .6s,transform .6s cubic-bezier(.16,1,.3,1)}
+.hell .karte{background:#fff;border-color:#fff;box-shadow:0 20px 44px rgba(120,80,0,.18)}
+.karte.da{opacity:1;transform:none}
+.karte.da:hover{transform:translateY(-6px)}
+.karte h3{font-size:25px;letter-spacing:-.02em;margin-bottom:6px}
+.karte p{font-size:16px;line-height:1.4;opacity:.8}
+.spiel{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:19px;margin-bottom:16px;position:relative;overflow:hidden;min-height:80px}
+.wechsel{display:grid;text-align:center}.wechsel>*{grid-area:1/1;animation:erst 4s infinite}.wechsel>*+*{animation-name:dann;color:#B7F7D0}
+@keyframes erst{0%,40%{opacity:1;transform:none}50%,90%{opacity:0;transform:translateY(-14px)}100%{opacity:1}}
+@keyframes dann{0%,40%{opacity:0;transform:translateY(14px)}50%,90%{opacity:1;transform:none}100%{opacity:0}}
+.aehm s{animation:weg 3.4s infinite;display:inline-block;overflow:hidden;white-space:nowrap;text-decoration:none;color:#FF9DB0}
+@keyframes weg{0%,35%{max-width:4em;opacity:1}55%,90%{max-width:0;opacity:0}100%{max-width:4em;opacity:1}}
+.apps i{font-style:normal;font-size:14px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.14);animation:huepf 3s infinite}
+.apps i:nth-child(2){animation-delay:.3s}.apps i:nth-child(3){animation-delay:.6s}.apps i:nth-child(4){animation-delay:.9s}
+@keyframes huepf{8%{transform:translateY(-10px)}16%{transform:none}}
+.spiel.apps{flex-wrap:wrap}
+.roll{width:120px;height:110px;border:3px solid var(--tinte);border-radius:12px;overflow:hidden;position:relative}
+.roll::before{content:"";position:absolute;left:10px;right:10px;top:0;height:300px;background:repeating-linear-gradient(#d9d6e4 0 10px,transparent 10px 20px);animation:rollen 3s ease-in-out infinite alternate}
+@keyframes rollen{to{transform:translateY(-190px)}}
+.lupe{position:relative;font-size:12px;color:#77748A}
+.lupe::after{content:"Aa";position:absolute;width:64px;height:64px;border-radius:50%;border:4px solid var(--tinte);background:#fff;color:var(--tinte);font-size:28px;display:grid;place-items:center;top:-24px;left:0;animation:suchen 3.2s ease-in-out infinite alternate}
+@keyframes suchen{to{left:110px}}
+.qr{width:84px;height:84px;background:conic-gradient(var(--tinte) 25%,#fff 0 50%,var(--tinte) 0 75%,#fff 0) 0 0/21px 21px;border:6px solid #fff;outline:3px solid var(--tinte);position:relative}
+.qr::after{content:"";position:absolute;left:-10px;right:-10px;height:4px;background:#FF3D5A;animation:scan 1.8s ease-in-out infinite alternate}
+@keyframes scan{from{top:0}to{top:68px}}
+.kopie{background:#B9E2FF;color:var(--tinte);border-radius:4px;padding:0 2px;clip-path:inset(0 100% 0 0);animation:markieren 3s infinite}
+@keyframes markieren{45%,85%{clip-path:inset(0)}}
+.pin{width:110px;height:70px;border-radius:10px;background:var(--tinte);position:relative;animation:schweben 2.6s ease-in-out infinite alternate}
+.pin::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#FF3D5A;top:-9px;left:46px}
+@keyframes schweben{to{transform:translateY(-10px) rotate(-3deg)}}
+.pixel{width:150px;height:56px;background:conic-gradient(#8d8a99 25%,#c9c6d3 0 50%,#6f6c7d 0 75%,#b0adbc 0) 0 0/20px 20px;border-radius:6px;animation:flimmern 1.2s steps(3) infinite}
+@keyframes flimmern{to{background-position:20px 20px}}
+
+/* Über uns und Schluss */
+.ueber{max-width:1000px;margin:0 auto;padding:24vh 24px 30px;text-align:center;font-size:clamp(36px,6.4vw,92px);font-weight:800;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+.ueber-dazu{text-align:center;color:#C9C7D6;font-size:clamp(17px,1.9vw,24px);padding:0 24px 22vh;text-wrap:balance}
+.ueber small{display:block;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#8C89A0;margin-bottom:26px;font-weight:600}
+.ueber span{color:#3A3750;transition:color .35s}.ueber span.hell{color:#fff}
+.ende{position:relative;height:max(88vh,600px)}
+.ende h2{position:absolute;left:0;right:0;top:12%}
+.stores{position:absolute;left:0;right:0;top:33%;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:0 18px}
+.naechste{flex-basis:100%;text-align:center;color:#8C89A0;font-weight:600;font-size:15px;margin-top:4px}
+.unten{text-align:center;padding:0 14px}
+#haus-auf{padding:12px 26px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font:700 16px B,sans-serif;cursor:pointer;transition:transform .2s,background .2s}
+#haus-auf:hover{transform:translateY(-3px);background:rgba(255,255,255,.13)}
+dialog{margin:auto;width:min(460px,92vw);max-height:86vh;padding:20px;border-radius:30px;border:1px solid rgba(255,255,255,.16);background:#1B1928;color:#fff;box-shadow:0 40px 90px rgba(0,0,0,.6);font-family:B,"Segoe UI",sans-serif}
+dialog[open]{animation:auf .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes auf{from{opacity:0;transform:translateY(30px) scale(.94)}}
+dialog::backdrop{background:rgba(6,5,12,.72);backdrop-filter:blur(8px)}
+.haus-kopf{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.haus-kopf h3{font-size:22px;letter-spacing:-.02em}
+#haus-zu{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:15px;cursor:pointer;flex:0 0 auto}
+.marke-karte{display:flex;align-items:center;gap:18px;padding:18px;margin-top:10px;border-radius:22px;background:rgba(255,255,255,.07);color:#fff;text-decoration:none;text-align:start;transition:background .2s,transform .2s}
+.marke-karte:hover{background:rgba(255,255,255,.13);transform:translateY(-2px)}
+.marke-karte img{width:76px;height:76px;border-radius:19px;box-shadow:0 12px 26px rgba(0,0,0,.4);flex:0 0 auto}
+.marke-karte span{min-width:0;margin-right:auto}
+.marke-karte b{display:block;font-size:24px;letter-spacing:-.03em;line-height:1.1}.marke-karte b i{font-style:normal;color:#FF3D5A}
+.marke-karte small{display:block;font-size:15px;color:#C9C7D6;margin-top:2px}
+.marke-karte.bald,.marke-karte.bald:hover{background:rgba(255,255,255,.04);transform:none}.marke-karte.bald img{opacity:.75}
+.marke-karte strong{font-size:13px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap}
+.marke-karte em{font-style:normal;font-size:28px;color:#A9A7B8}
+footer{text-align:center;padding:40px 0 26px;font-size:14px;color:#8C89A0}
+footer a{color:inherit;margin:0 8px}
+
+
+/* Sprache und Laden oben */
+.sprachknopf{display:flex;align-items:center;gap:7px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:7px 12px;font:800 13px B,sans-serif;letter-spacing:.06em;cursor:pointer}
+.sprachknopf svg{width:17px;height:17px}.sprachknopf:hover,.sprachknopf[aria-expanded="true"]{background:rgba(255,255,255,.14)}
+.sprachfeld{position:absolute;top:calc(100% + 10px);right:0;display:grid;grid-template-columns:repeat(4,96px);gap:6px;padding:10px;border-radius:22px;background:#1B1928;border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 50px rgba(0,0,0,.45)}
+.sprachfeld[hidden]{display:none}
+.sprachfeld button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 4px;border:0;border-radius:14px;background:rgba(255,255,255,.06);color:#fff;font:600 14px B,"Segoe UI","Yu Gothic UI","Microsoft YaHei UI",sans-serif;cursor:pointer;transition:background .15s,transform .15s}
+.sprachfeld small{font-size:19px;font-weight:800;letter-spacing:.04em;opacity:.55}
+.sprachfeld button:hover{background:rgba(255,255,255,.14);transform:translateY(-2px)}
+.sprachfeld button[aria-current="true"]{background:#fff;color:#141220}
+.ladenknopf{border:0;border-radius:99px;background:#fff;color:#141220;font:800 15px B,sans-serif;padding:9px 18px;cursor:pointer}
+.klapp{position:absolute;top:calc(100% + 10px);right:0;width:290px;padding:8px;border-radius:22px;background:#1B1928;border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 50px rgba(0,0,0,.45);white-space:normal}
+.klapp[hidden]{display:none}
+/* Laden am Schluss: eine Kachel je App in ihrer Farbe */
+.app{position:relative;width:min(400px,90vw);border-radius:30px;padding:26px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.4);transition:transform .25s}
+.app:hover{transform:translateY(-8px)}
+.app.v{background:linear-gradient(150deg,#7B5CFF,#34199B)}
+.app.s{background:linear-gradient(150deg,#FFDA4A,#F0A800);color:var(--tinte)}
+.app .sym{width:68px;height:68px;border-radius:22px;box-shadow:0 14px 30px rgba(0,0,0,.35);margin-bottom:12px}
+.app h3{font-size:36px;letter-spacing:-.04em}.app h3 i{font-style:normal;font-weight:300}
+.app p{font-size:17px;margin:2px 0 18px;opacity:.85}
+.klapp{width:max-content;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.klapp[hidden]{display:none}
+.reihe{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 8px 10px;border-radius:16px;background:rgba(255,255,255,.06);font-weight:700;font-size:15px}
+.reihe>span{display:flex;align-items:center;gap:8px}.reihe img{width:28px;height:28px;border-radius:8px}
+.wahlos{display:flex;gap:8px;justify-content:center}
+nav a.os,a.os{display:flex;flex-direction:column;align-items:center;gap:7px;width:68px;padding:0;text-decoration:none;color:inherit;cursor:pointer;background:none}
+a.os i{width:52px;height:52px;border-radius:16px;background:#fff;color:#141220;display:grid;place-items:center;box-shadow:0 8px 18px rgba(0,0,0,.28);transition:transform .2s}
+a.os:hover i{transform:translateY(-4px)}
+nav a.os:hover{background:none}
+a.os svg{width:24px;height:24px}
+a.os small{font-size:11px;font-weight:600;white-space:nowrap;line-height:1.2}
+.app .wahlos{gap:26px}.app a.os{width:92px}.app a.os i{width:64px;height:64px;border-radius:20px}.app a.os svg{width:30px;height:30px}.app a.os small{font-size:13px}
+#hinweis{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:10;background:#fff;color:#141220;font-weight:700;padding:12px 20px;border-radius:99px;box-shadow:0 12px 30px rgba(0,0,0,.4);white-space:nowrap}
+#hinweis[hidden]{display:none}
+.appname{display:flex;align-items:center;gap:8px;font-size:18px!important;letter-spacing:-.05em;line-height:1}
+.appname img{width:24px;height:24px;border-radius:7px}
+.appname i{font-style:normal;font-weight:300}.appname b{font-weight:800}
+.appname.vox i{color:#A996FF}.appname.shot i{color:#FFC400}
+/* Kein Konto. Keine Werbung. Kein Tracking. */
+#stecker{overflow:hidden;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:10vh 18px;text-align:center}
+#stecker p{font-size:clamp(38px,9vw,136px);font-weight:800;letter-spacing:-.04em;line-height:1.02;color:#3A3750;transition:color .35s}
+#stecker p.hell{color:#fff}#stecker p:nth-child(3).hell{color:#FFC400}
+@media(min-width:641px) and (max-width:900px){.app{width:44vw;padding:20px}}
+@media(min-width:641px) and (max-height:760px){.app{padding:16px}.app .sym{width:48px;height:48px;margin-bottom:4px}.app p{margin-bottom:10px}.buehne .name{top:10.4%}.buehne h2{top:15%;font-size:clamp(34px,8vh,72px)}.ende h2{top:11%}}
+@media(min-width:641px) and (max-width:1239px){#shot .szene{top:31%!important;width:min(700px,88vw)}.foto{width:250px;bottom:8%}}
+@media(max-width:640px){.sprachfeld{right:auto;left:50%;transform:translateX(-50%);grid-template-columns:repeat(4,80px)}}
+@media(max-width:640px){.marke-karte img{width:64px;height:64px;border-radius:16px}.naechste{display:block!important;font-size:13px;margin-top:0}}
+@media(max-width:860px){.karten{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){
+  h1{top:20%}.buehne h2{top:14%}.name{top:10.5%}
+  .szene{top:38%}.roh{top:25%}
+  .blatt{padding:14px 16px 16px;font-size:15px}
+  .sub{padding:0 66px;bottom:2.5%;font-size:15px}
+  .leiste span{padding:5px 9px;font-size:12px}
+  .foto{right:4vw;bottom:9.5%;width:220px}
+  .klapp{right:auto;left:50%;transform:translateX(-50%);width:max-content}
+  #shot .szene{display:flex;flex-direction:column;top:30%}#shot .leiste{order:-1;margin:0 0 10px}
+  nav .marke span,nav>a:not(.marke):not(.appname),.appname span{display:none}nav>a.appname{padding:6px 7px}
+  footer{padding:34px 66px 22px 14px;text-align:left}
+  .ende{height:max(92vh,700px)}
+  .stores{top:20%!important}.app{padding:14px}.app .sym{width:46px;height:46px;margin-bottom:2px}.app h3{font-size:25px}.app p{margin-bottom:10px;font-size:15px}
+  .karten{grid-template-columns:1fr}
+  .stores{gap:12px}.ende h2{top:11%}
+  
+}
+.still *,.still *::before,.still *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+  #start,#vox,#shot{height:100vh}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  h1 span{opacity:1;transform:none;filter:none}
+  #pause{display:none}
+}
+.netze{display:block;margin-top:10px}
+
+/* Alles untereinander: nichts kann sich mehr verdecken */
+#vox .buehne,#shot .buehne{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6vh,18px);padding:80px 12px 14px}
+#vox .buehne>.name,#vox .buehne>h2,#vox .buehne>.roh,#vox .buehne>.sub,#shot .buehne>.name,#shot .buehne>h2,#shot .buehne>.sub{position:static;margin:0;flex:0 0 auto}
+#vox .roh{width:100%;max-width:900px;top:auto;min-height:1.6em}
+.wellen{width:100%;height:clamp(40px,10vh,104px);flex:0 0 auto}
+#vox .szene,#shot .szene{position:relative;left:auto;top:auto!important;flex:0 0 auto;width:min(760px,100%)}
+#vox .sub,#shot .sub{padding:0 56px}
+.ende{height:auto!important;padding:13vh 0 4vh}
+.ende h2,.stores{position:static!important}
+.ende h2{margin:0}
+.linienplatz{height:clamp(56px,13vh,130px)}
+.stores{align-items:stretch}
+#shot .foto{position:static;width:min(300px,84%);flex:0 0 auto}
+@media(max-width:1239px){
+  #shot .foto{position:static;width:min(300px,84%);flex:0 0 auto}
+  #shot .szene{width:min(700px,100%)!important}
+}
+@media(max-width:640px){
+  #vox .buehne>h2,#shot .buehne>h2{font-size:clamp(30px,9.4vw,46px)}
+  #vox .roh{font-size:13px;line-height:1.35;min-height:4.1em;padding:0 8px}
+  #vox .blatt{min-height:104px}
+  .blatt{font-size:14px!important;padding:10px 14px 12px!important}
+  .kopf{padding:8px 14px}.klein{margin-bottom:8px;padding-bottom:5px}.zahl{margin-top:8px}
+  #shot .leiste{display:none}
+  #shot .foto{width:216px;font-size:11px;padding:7px}#shot .foto p{font-size:13px;padding:6px 4px 0}
+  #vox .sub,#shot .sub{font-size:14px;padding:0 48px}
+  .mitte{margin-top:10px}
+}
+@media(max-height:760px){
+  #vox .buehne,#shot .buehne{padding-top:74px;gap:5px}
+  #vox .buehne>h2,#shot .buehne>h2{font-size:clamp(28px,6.4vh,64px)}
+  #shot .leiste{display:none}
+  .blatt{padding-top:8px!important;padding-bottom:10px!important}#vox .blatt{min-height:88px}
+  .wellen{height:clamp(34px,7vh,60px)}
+  .zeile{padding:2px 4px}
+}
+@media(max-height:620px){#vox .name,#shot .name,#vox .roh{display:none}}
+</style>
 </head>
 <body>
+<div class="licht l"></div><div class="licht r"></div>
+<div class="grund lila" data-von="vox"></div>
+<div class="grund gelb" data-von="shot"></div>
+<div class="grund nacht" data-von="stecker"></div>
+<canvas id="linie" aria-hidden="true"></canvas>
+<div id="blitz"></div>
+<div id="hinweis" role="status" hidden></div>
+
+<nav aria-label="Menu">
+  <a class="marke" href="#start"><img src="img/mira.svg" alt=""><span><i>hey</i><b>mira</b></span></a>
+  <a class="appname vox" href="#vox" aria-label="voxmira"><img src="img/voxmira.svg" alt=""><span><i>vox</i><b>mira</b></span></a><a class="appname shot" href="#shot" aria-label="shotmira"><img src="img/shotmira.svg" alt=""><span><i>shot</i><b>mira</b></span></a><a href="#ueber" data-t="ueber_nav">About</a>
+  <button type="button" class="sprachknopf" id="sprachknopf" aria-expanded="false" aria-label="Language"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></g></svg><span id="kurz"></span></button>
+  <div class="sprachfeld" id="sprachfeld" hidden></div>
+  <button type="button" class="ladenknopf" id="laden" aria-expanded="false" data-t="laden">Download</button>
+  <div class="klapp" id="klapp" hidden>
+    <div class="reihe"><img src="img/voxmira.svg" alt=""><span>Voxmira</span><div class="wahlos"><a class="os" data-app="vox" data-os="win"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg></i><small>Windows 10 · 11</small></a><a class="os" data-app="vox" data-os="mac"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.77c-.03-2.6 2.12-3.84 2.22-3.9-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94s-2.06-.92-3.39-.89c-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.03 2.29-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.73-1.05-2.74-4.13zM13.8 5.14c.71-.87 1.2-2.07 1.06-3.27-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.17 1.15.09 2.33-.58 3.05-1.45z"/></svg></i><small>macOS 14+</small></a></div></div>
+    <div class="reihe"><img src="img/shotmira.svg" alt=""><span>Shotmira</span><div class="wahlos"><a class="os" data-app="shot" data-os="win"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg></i><small>Windows 10 · 11</small></a><a class="os" data-app="shot" data-os="mac"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.77c-.03-2.6 2.12-3.84 2.22-3.9-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94s-2.06-.92-3.39-.89c-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.03 2.29-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.73-1.05-2.74-4.13zM13.8 5.14c.71-.87 1.2-2.07 1.06-3.27-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.17 1.15.09 2.33-.58 3.05-1.45z"/></svg></i><small>macOS 14+</small></a></div></div>
+  </div>
+</nav>
+<button id="pause" type="button" aria-label="Bewegung anhalten">❚❚</button>
+
 <main>
-  <section class="hero wrap">
-    <div>
-      <h1><span data-t="h0">Your computer<br>can do <mark>more.</mark></span></h1>
-      <p data-t="h1">HeyMira makes small apps that do one thing properly. They run on your computer and need no account.</p>
-    </div>
-    <div class="desk" aria-hidden="true">
-      <img class="a" src="img/voxmira.svg" alt=""><img class="b" src="img/mira.svg" alt=""><img class="c" src="img/shotmira.svg" alt="">
-    </div>
-  </section>
+<section class="kapitel" id="start">
+  <div class="buehne">
+    <h1><span>There's</span> <span>an</span> <span>easier</span> <span>way.</span></h1>
+    <p class="sub" data-t="s1">Too many clicks for too little.</p>
+  </div>
+</section>
 
-  <section class="apps wrap" id="apps">
-    <h2 class="lead-h" data-t="h2">Two apps. One family.</h2>
-    <p class="lead" data-t="h3">Each app solves a single task and looks like the others. If you know one, you know them all.</p>
-    <div class="panels">
-      <article class="panel vox">
-        <div>
-          <img class="ic" src="img/voxmira.svg" alt="">
-          <h3><i>vox</i>mira</h3>
-          <p class="tag" data-t="h4">Speak. It's typed.</p>
-          <ul>
-            <li data-t="h5">Hold a key, speak, let go</li>
-            <li data-t="h6">The text appears in any app</li>
-            <li data-t="h7">Runs completely offline, your voice stays with you</li>
-          </ul>
-        </div>
-        <div class="foot">
-          <a class="btn" href="voxmira/"><span data-t="h8">See Voxmira</span></a>
-          <span class="status" data-t="h9">In the Microsoft Store · 7 days free</span>
-        </div>
-      </article>
-      <article class="panel shot">
-        <div>
-          <img class="ic" src="img/shotmira.svg" alt="">
-          <h3><i>shot</i>mira</h3>
-          <p class="tag" data-t="h10">Snap it. Black it out. Send it.</p>
-          <ul>
-            <li data-t="h11">Screenshots with everything you need to explain</li>
-            <li data-t="h12">Anything private goes under black before the picture leaves your computer</li>
-            <li data-t="h13">Local, no account, nine languages</li>
-          </ul>
-        </div>
-        <div class="foot">
-          <a class="btn" href="shotmira/"><span data-t="h14">See Shotmira</span></a>
-          <span class="status" data-t="h15">In the Microsoft Store · Mac soon</span>
-        </div>
-      </article>
-      <div class="next">
-        <div class="plus" aria-hidden="true">+</div>
-        <div>
-          <b data-t="h16">The next apps land here.</b>
-          <p data-t="h17">More small helpers are on the way. They should feel like part of you and your desk.</p>
+<section class="kapitel" id="vox">
+  <div class="buehne">
+    <p class="name"><i>vox</i>mira</p>
+    <h2>Give your keyboard a break.</h2>
+    <p class="roh"></p>
+    <div class="wellen" aria-hidden="true"></div>
+    <div class="szene">
+      <div class="fenster">
+        <div class="kopf"><span data-t="mail">New message</span><b>—▢✕</b></div>
+        <div class="blatt"><span class="klein" data-t="an">To: Jonas · Subject: Friday</span><span id="getippt"></span><span class="cursor"></span></div>
+      </div>
+      <div class="mitte"><button type="button" class="taste"><i></i><span id="tastentext"></span></button></div>
+    </div>
+    <p class="sub" data-t="vsub">Hold a key, speak, let go. Completely offline.</p>
+  </div>
+</section>
+
+<section class="mehr" id="vox-mehr">
+  <h2>More than typing.</h2>
+  <div class="karten">
+    <article class="karte"><div class="spiel"><span class="wechsel"><span data-t="c1a">“¡Hasta mañana!”</span><span>“See you tomorrow!”</span></span></div><h3 data-t="c1t">Translates</h3><p data-t="c1p">Hold Shift as well: you speak German, it writes English.</p></article>
+    <article class="karte"><div class="spiel aehm"><span><s data-t="f1">Um,</s> <em data-t="m1">we start</em> <s data-t="f2">uh</s> <em data-t="m2">at nine.</em></span></div><h3 data-t="c2t">Cleans up</h3><p data-t="c2p">Ums disappear, punctuation is added for you.</p></article>
+    <article class="karte"><div class="spiel apps"><i>Word</i><i>WhatsApp</i><i>Mail</i><i>Discord</i></div><h3 data-t="c3t">Everywhere</h3><p data-t="c3p">The text lands where your cursor is.</p></article>
+    <article class="karte"><div class="spiel"><span class="wechsel"><span data-t="c4a">“my address”</span><span data-t="c4b">12 Sample Street, Sampletown</span></span></div><h3 data-t="c4t">Snippets</h3><p data-t="c4p">Say a keyword, the whole text appears.</p></article>
+    <article class="karte"><div class="spiel"><span class="wechsel"><span data-t="c5a">🎙 voice-note.m4a</span><span data-t="c5b">I'm ten minutes late.</span></span></div><h3 data-t="c5t">File to text</h3><p data-t="c5p">Drop in a voice note and read it instead of listening.</p></article>
+    <article class="karte"><div class="spiel"><span class="wechsel"><span data-t="c6a">Internet: on</span><span data-t="c6b">Internet: off. Still works.</span></span></div><h3 data-t="c6t">Stays with you</h3><p data-t="c6p">Your voice never leaves your computer.</p></article>
+  </div>
+</section>
+
+<section class="kapitel" id="shot">
+  <div class="buehne">
+    <p class="name"><i>shot</i>mira</p>
+    <h2>Show, don't explain.</h2>
+    <div class="szene">
+      <div class="fenster">
+        <div class="kopf"><span data-t="datei">Invoice.pdf</span><b>—▢✕</b></div>
+        <div class="blatt" id="blatt">
+          <span class="klein" data-t="nrn">Invoice no. 14</span>
+          <div id="ziel">
+            <div class="zeile"><span data-t="kunde">Customer</span><span class="privat">Erika Mustermann</span></div>
+            <div class="zeile"><span data-t="konto">Account</span><span class="privat">DE00 1234 5678</span></div>
+            <div class="zeile"><i class="marker"></i><span><em data-t="betrag">Betrag</em><i class="nr n1">1</i></span><b>240,00 €</b></div>
+            <div class="zahl"><span class="knopf"><em data-t="zahlen">Bezahlen</em><i class="nr n2">2</i></span></div>
+          </div>
+          <svg id="pfeil" class="pfeil"><path id="pfad" fill="none" stroke="#FF3D5A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/></svg>
+          <div id="wahl"></div>
         </div>
       </div>
+      <div class="leiste" aria-hidden="true"><span data-t="t1">Snap</span><span data-t="t2">Arrow</span><span data-t="t3">Number</span><span data-t="t4">Highlight</span><span data-t="t5">Black out</span><span data-t="t6">Send</span></div>
     </div>
-  </section>
+    <div class="foto" aria-hidden="true"><div class="bild"><div><span data-t="kunde">Customer</span> <s></s><br><span data-t="konto">Account</span> <s></s><br><span style="background:#8CF5B5"><span data-t="betrag">Amount</span> <b>240,00 €</b></span></div></div><p data-t="karte">Click “Pay” here 👆</p></div>
+    <p class="sub"></p>
+  </div>
+</section>
 
-  <section class="plug wrap">
-    <div class="top">
-      <h2 class="lead-h" data-t="h18">Pull the plug.</h2>
-      <button type="button" class="switch" role="switch" aria-checked="true" id="net">Internet <span class="knob" aria-hidden="true"></span></button>
-    </div>
-    <div class="stage" aria-hidden="true">
-      <div class="demo">
-        <header><img src="img/voxmira.svg" alt="">Voxmira <span class="state"></span></header>
-        <div class="paper"><span id="typed"></span><span class="caret"></span></div>
-      </div>
-      <div class="demo">
-        <header><img src="img/shotmira.svg" alt="">Shotmira <span class="state"></span></header>
-        <div class="paper">
-          <span data-t="h19">Please pay</span> <span class="secret">Erika Mustermann</span>,<br>
-          IBAN <span class="secret">DE00 1234 5678 9012</span>.<br>
-          <span data-t="h20">Questions to</span> <span class="secret">erika@beispiel.de</span>
-        </div>
-      </div>
-    </div>
-    <p class="verdict" id="verdict" aria-live="polite"></p>
-  </section>
+<section class="mehr hell" id="shot-mehr">
+  <h2>One key. A whole toolbox.</h2>
+  <div class="karten">
+    <article class="karte"><div class="spiel"><div class="roll"></div></div><h3 data-t="k1t">Long pages</h3><p data-t="k1p">Turn the wheel, Shotmira joins it into one picture.</p></article>
+    <article class="karte"><div class="spiel"><span>Nr. <span class="kopie">2027-0114</span></span></div><h3 data-t="k2t">Grab the text</h3><p data-t="k2p">Don't retype it: copy text out of the picture.</p></article>
+    <article class="karte"><div class="spiel"><div class="qr"></div></div><h3 data-t="k3t">Read QR codes</h3><p data-t="k3p">A code on your screen? Read it without your phone.</p></article>
+    <article class="karte"><div class="spiel"><div class="pin"></div></div><h3 data-t="k4t">Pin it</h3><p data-t="k4p">The picture stays on top while you work.</p></article>
+    <article class="karte"><div class="spiel"><div class="lupe" data-t="k5d">the fine print here</div></div><h3 data-t="k5t">Magnify and dim</h3><p data-t="k5p">Point at exactly what matters.</p></article>
+    <article class="karte"><div class="spiel"><div class="pixel"></div></div><h3 data-t="k6t">Pixelate</h3><p data-t="k6p">Or black it out before it leaves your computer.</p></article>
+  </div>
+</section>
 
-  <section class="sys wrap">
-    <div>
-      <h2 class="lead-h" data-t="h21">For Windows and Mac.</h2>
-      <p data-t="h22">Same features, same flow, on both systems. On the Mac you use Mac keys, on Windows you use Windows keys.</p>
-    </div>
-    <div class="os" aria-hidden="true"><span>Windows</span><span>Mac</span></div>
-  </section>
+<section id="stecker">
+  <p data-t="n1">Download.</p>
+  <p data-t="n2">Go.</p>
+  <p data-t="n3">Done.</p>
+</section>
 
-  <section class="talk wrap" style="max-width:1072px">
-    <h2 data-t="h23">Questions, bugs, ideas?</h2>
-    <p data-t="h24">One mailbox for all Mira apps. We read every message and answer ourselves.</p>
-    <a class="mail" data-mail href="mailto:support@heymira-apps.com">support@heymira-apps.com</a>
-  </section>
+<section id="ueber">
+  <p class="ueber" id="ueber-text"><small data-t="ueber">About HeyMira</small></p>
+  <p class="ueber-dazu" data-t="story2">What you say and capture stays with you.</p>
+</section>
+
+<section class="ende" id="ende">
+  <h2>Choose your shortcut.</h2>
+  <div class="linienplatz" aria-hidden="true"></div>
+  <div class="stores">
+    <div class="app v"><img class="sym" src="img/voxmira.svg" alt=""><h3><i>vox</i>mira</h3><p data-t="vz">Speak. It types.</p>
+      <div class="wahlos"><a class="os" data-app="vox" data-os="win"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg></i><small>Windows 10 · 11</small></a><a class="os" data-app="vox" data-os="mac"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.77c-.03-2.6 2.12-3.84 2.22-3.9-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94s-2.06-.92-3.39-.89c-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.03 2.29-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.73-1.05-2.74-4.13zM13.8 5.14c.71-.87 1.2-2.07 1.06-3.27-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.17 1.15.09 2.33-.58 3.05-1.45z"/></svg></i><small>macOS 14+</small></a></div></div>
+    <div class="app s"><img class="sym" src="img/shotmira.svg" alt=""><h3><i>shot</i>mira</h3><p data-t="sz">Show what you mean.</p>
+      <div class="wahlos"><a class="os" data-app="shot" data-os="win"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg></i><small>Windows 10 · 11</small></a><a class="os" data-app="shot" data-os="mac"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.77c-.03-2.6 2.12-3.84 2.22-3.9-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94s-2.06-.92-3.39-.89c-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.03 2.29-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.73-1.05-2.74-4.13zM13.8 5.14c.71-.87 1.2-2.07 1.06-3.27-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.17 1.15.09 2.33-.58 3.05-1.45z"/></svg></i><small>macOS 14+</small></a></div></div>
+    <p class="naechste" data-t="naechste">+ The next app is already in the works.</p>
+  </div>
+</section>
+
+<div class="unten">
+  <button type="button" id="haus-auf" aria-haspopup="dialog" data-t="gast">More from RS Softworks</button>
+  <footer>© 2026 RS Softworks <a href="impressum.html" data-t="impressum">Legal notice</a><a href="datenschutz.html" data-t="datenschutz">Privacy</a><a href="mailto:support@heymira-apps.com">Support</a><span class="netze"><a href="https://www.instagram.com/heymira_app/" rel="noopener me">Instagram</a><a href="https://www.tiktok.com/@heymira_app" rel="noopener me">TikTok</a><a href="https://x.com/heymira_app" rel="noopener me">X</a><a href="https://www.youtube.com/@heymira_app" rel="noopener me">YouTube</a></span></footer>
+</div>
 </main>
-<script src="hub.js?v=2"></script>
+
+<dialog id="haus" aria-labelledby="haus-titel">
+  <div class="haus-kopf"><h3 id="haus-titel" data-t="gast">More from RS Softworks</h3><button type="button" id="haus-zu" aria-label="Close">✕</button></div>
+  <a class="marke-karte" href="https://keki-done-simply.github.io/" rel="noopener">
+    <img src="img/keki-todo.png" alt=""><span><b>KEKI<i>.</i> To-Do</b><small data-t="keki1">To-dos and reminders</small></span><em aria-hidden="true">›</em>
+  </a>
+  <div class="marke-karte bald">
+    <img src="img/keki-notes.png" alt=""><span><b>KEKI<i>.</i> Notes</b><small data-t="keki2">Notes and sketches</small></span><strong data-t="bald">soon</strong>
+  </div>
+</dialog>
+
+<script src="texte.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const klemm = v => Math.max(0, Math.min(1, v));
+const teil = (p, a, b) => klemm((p - a) / (b - a));
+const weich = v => v * v * (3 - 2 * v);
+const misch = (a, b, f) => a + (b - a) * f;
+let still = false, t = 0, vorher = null, seit = 0, B = 0, H = 0, mx = 0, my = 0, zmx = 0, zmy = 0;
+
+$("#pause").onclick = e => {
+  still = !still; document.body.classList.toggle("still", still);
+  e.target.textContent = still ? "▶" : "❚❚";
+  e.target.setAttribute("aria-label", still ? "Bewegung abspielen" : "Bewegung anhalten");
+};
+const c = $("#linie"), x = c.getContext("2d");
+function messen(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  B = c.clientWidth; H = c.clientHeight; c.width = B * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener("resize", messen); messen();
+addEventListener("pointermove", e => { zmx = e.clientX / innerWidth - .5; zmy = e.clientY / innerHeight - .5; });
+
+const P = {start: 0, vox: 0, shot: 0};
+const sek = id => document.getElementById(id);
+
+/* ---------- Die eine Linie: jede Szene gibt ihr eine Form, dazwischen verwandelt sie sich ---------- */
+const N = 700;
+const reihe = f => Array.from({length: N}, (_, i) => f(i / (N - 1)));
+const BUNT = [[123,92,255],[255,92,138],[255,196,0]], WEISS = [[255,255,255],[255,255,255],[255,255,255]], TINTE = [[23,19,10],[23,19,10],[23,19,10]];
+
+function knaeuel(){
+  const auf = ruhig ? 1 : 1 - Math.pow(1 - klemm((seit - .3) / 2.4), 3);
+  const gross = Math.min(H * .15, B * .16), grenze = .68 * (1 - teil(P.start, 0, .75)), y0 = H * .6, ende = B * .9;
+  return reihe(u => {
+    const v = Math.min(u, auf);
+    const r = grenze > .001 ? gross * Math.pow(klemm(1 - v / grenze), .8) : 0;
+    const w = 2 * Math.PI * 9 * v + t * .55;
+    return [-60 + (ende + 60) * v + r * (1.15 * Math.cos(w) + .55 * Math.sin(2.3 * w - t * .4)),
+            y0 + r * (.74 * Math.sin(w) + .3 * Math.cos(1.7 * w + t * .7) - .15)];
+  });
+}
+let haelt = false, gehalten = 0;
+function stimme(){
+  const platz = $("#vox .wellen").getBoundingClientRect(), y = platz.top + platz.height / 2;
+  const laut = haelt ? 1 : weich(teil(P.vox, .1, .2)) * (1 - weich(teil(P.vox, .66, .75)));
+  return reihe(u => {
+    const huelle = Math.pow(Math.sin(Math.PI * u), 3);
+    const welle = Math.sin(u * 95 - t * 9) * Math.sin(u * 23 + t * 3) * (.65 + .35 * Math.sin(t * 5 + u * 7));
+    return [-20 + (B + 40) * u, y + welle * huelle * laut * platz.height * .42];
+  });
+}
+function rahmen(){
+  const z = $("#ziel").getBoundingClientRect(), l = z.left - 10, o = z.top - 8, r = z.right + 10, u = z.bottom + 8;
+  const w = [[-30, o], [l, o], [r, o], [r, u], [l, u], [l, o]];
+  const lang = w.slice(1).map((q, i) => Math.hypot(q[0] - w[i][0], q[1] - w[i][1]));
+  const alles = lang.reduce((a, b) => a + b, 0);
+  const eng = reihe(v => {
+    let s = v * alles, i = 0;
+    while (i < lang.length - 1 && s > lang[i]) s -= lang[i++];
+    const f = klemm(s / (lang[i] || 1));
+    return [misch(w[i][0], w[i + 1][0], f), misch(w[i][1], w[i + 1][1], f)];
+  });
+  const f = weich(teil(P.shot, .03, .16));
+  return f >= 1 ? eng : eng.map((q, i) => [misch(-30 + (B + 60) * i / (N - 1), q[0], f), misch(o, q[1], f)]);
+}
+function ankunft(){
+  const lp = $("#ende .linienplatz").getBoundingClientRect(), y = lp.top + lp.height / 2;
+  return reihe(u => [-20 + (B / 2 + 20) * u, y + Math.sin(u * Math.PI * 2) * H * .03 * (1 - u)]);
+}
+const leer = (y) => () => reihe(u => [-20 + (B + 40) * u, H * y]);
+const SZENEN = [
+  {id: "start", form: knaeuel, farbe: BUNT, da: 1, kopf: 1},
+  {id: "vox", form: stimme, farbe: WEISS, da: 1, kopf: 0},
+  {id: "vox-mehr", form: leer(.96), farbe: WEISS, da: 0, kopf: 0},
+  {id: "shot", form: rahmen, farbe: TINTE, da: 1, kopf: 0},
+  {id: "shot-mehr", form: leer(.96), farbe: TINTE, da: 0, kopf: 0},
+  {id: "stecker", form: leer(.96), farbe: BUNT, da: 0, kopf: 0},
+  {id: "ueber", form: leer(.9), farbe: BUNT, da: 0, kopf: 0},
+  {id: "ende", form: ankunft, farbe: BUNT, get da(){ return B < 640 ? 0 : 1; }, kopf: 1},
+];
+function linie(){
+  let form = null, farbe = BUNT, da = 1, kopf = 1;
+  for (const s of SZENEN){
+    const e = s.id === "start" ? 1 : weich(klemm(1 - sek(s.id).getBoundingClientRect().top / (innerHeight * .85)));
+    if (e <= 0) continue;
+    const neu = s.form();
+    form = !form || e >= 1 ? neu : form.map((q, i) => [misch(q[0], neu[i][0], e), misch(q[1], neu[i][1], e)]);
+    farbe = farbe.map((q, i) => q.map((w, j) => misch(w, s.farbe[i][j], e)));
+    da = misch(da, s.da, e); kopf = misch(kopf, s.kopf, e);
+  }
+  x.clearRect(0, 0, B, H);
+  if (da < .02) return;
+  const g = x.createLinearGradient(0, 0, B * (kopf > .5 && form[N - 1][0] < B * .6 ? .5 : .9), 0);
+  farbe.forEach((q, i) => g.addColorStop(i / 2, `rgb(${q.map(Math.round)})`));
+  const dick = Math.max(3, B * .0038);
+  x.strokeStyle = g; x.lineCap = x.lineJoin = "round";
+  x.beginPath(); form.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]));
+  for (const [w, a] of [[dick * 6, .06], [dick * 2.6, .13], [dick, 1]]){ x.lineWidth = w; x.globalAlpha = a * da; x.stroke(); }
+  if (kopf > .05){
+    const [ex, ey] = form[N - 1], r = dick * 2.6 * kopf * (1 + .1 * Math.sin(t * 3));
+    x.fillStyle = "#FFC400";
+    x.globalAlpha = .2; x.beginPath(); x.arc(ex, ey, r * 2.4, 0, 7); x.fill();
+    x.globalAlpha = 1; x.beginPath(); x.arc(ex, ey, r, 0, 7); x.fill();
+  }
+  x.globalAlpha = 1;
+}
+
+/* Fenster kippt beim Scrollen auf einen zu und folgt ein wenig der Maus */
+function kippen(p, el, folgt = 1){
+  const a = weich(teil(p, 0, .09));
+  el.style.transform = `perspective(1300px) rotateX(${(1 - a) * 40 - my * 5 * folgt}deg) rotateY(${mx * 7 * folgt}deg) scale(${.84 + .16 * a}) translateY(${(1 - a) * 80}px)`;
+}
+
+/* ---------- Voxmira ---------- */
+const taste = $(".taste");
+const druck = an => { haelt = an; if (an && gehalten >= T("sauber").length) gehalten = 0; };
+taste.addEventListener("pointerdown", e => { e.preventDefault(); taste.setPointerCapture(e.pointerId); druck(true); });
+["pointerup", "pointercancel", "blur"].forEach(n => taste.addEventListener(n, () => druck(false)));
+taste.addEventListener("keydown", e => { if (e.code === "Space" || e.code === "Enter"){ e.preventDefault(); druck(true); } });
+taste.addEventListener("keyup", () => druck(false));
+let selbst = false;
+function vox(dt){
+  const p = P.vox, sauber = T("sauber"), roh = T("roh");
+  gehalten = Math.min(gehalten, sauber.length);
+  kippen(p, $("#vox .szene"));
+  if (haelt){ selbst = true; gehalten = Math.min(sauber.length, gehalten + dt * 34); }
+  if (p < .03){ selbst = false; gehalten = 0; }
+  const n = selbst ? Math.round(gehalten) : Math.round(sauber.length * teil(p, .22, .74));
+  const spricht = haelt || (!selbst && p > .14 && p < .72);
+  $("#getippt").textContent = sauber.slice(0, n);
+  $(".roh").textContent = spricht ? T("sagst") + " " + roh.slice(0, Math.max(20, Math.round(roh.length * n / sauber.length) + 18)) : "";
+  taste.classList.toggle("an", spricht);
+  $("#tastentext").textContent = spricht ? T("spricht") : n >= sauber.length ? T("los") : T("testen");
+}
+
+/* ---------- Shotmira ---------- */
+const beats = [[0, "b1"], [.26, "b2"], [.38, "b3"], [.49, "b4"], [.6, "b5"], [.76, "b6"]];
+const blatt = $("#blatt"), wahl = $("#wahl"), foto = $("#shot .foto");
+function shot(){
+  const p = P.shot;
+  kippen(p, $("#shot .szene"), 0);
+  $("#blitz").style.opacity = p > .2 && p < .27 ? .8 * (1 - teil(p, .2, .27)) : 0;
+  const knopf = $("#shot .knopf"), bx = knopf.offsetLeft, by = knopf.offsetTop + knopf.offsetHeight / 2, sx = Math.max(24, bx - 190);
+  $("#pfad").setAttribute("d", `M${sx} ${by + 6} Q${(sx + bx) / 2} ${by - 34} ${bx - 14} ${by} m-18 -14 l18 14 l-22 8`);
+  $("#pfad").style.strokeDashoffset = 1 - weich(teil(p, .26, .36));
+  $("#pfad").style.opacity = p > .26 ? 1 : 0;
+  $$("#blatt .nr").forEach((e, i) => e.style.setProperty("--n", p > .39 + i * .045 ? 1 : 0));
+  $(".marker").style.setProperty("--m", weich(teil(p, .49, .58)));
+  $$("#blatt .privat").forEach((e, i) => e.style.setProperty("--schwarz", weich(teil(p, .6 + i * .04, .66 + i * .04))));
+  const stufe = p < .26 ? 0 : p < .38 ? 1 : p < .49 ? 2 : p < .6 ? 3 : p < .76 ? 4 : 5;
+  $$(".leiste span").forEach((e, i) => e.classList.toggle("an", i === stufe));
+  if (p < .1 && foto.classList.contains("eigen")) zurueck();
+  if (!foto.classList.contains("eigen")){
+    const f = weich(teil(p, .77, .9)), stand = f > 0 ? lang + blatt.offsetWidth + "/" + foto.clientWidth : "";
+    if (stand !== geschickt){
+      geschickt = stand;
+      const z = $("#ziel");
+      if (stand) abbild(z.offsetLeft - 8, z.offsetTop - 8, z.offsetWidth + 24, z.offsetHeight + 16);
+    }
+    foto.style.opacity = f;
+    foto.style.transform = `translateY(${(1 - f) * -30}px) scale(${1.08 - .08 * f}) rotate(${f * 2}deg)`;
+  }
+  const s = T(beats.filter(b => p >= b[0]).pop()[1]), sub = $("#shot .sub");
+  if (sub.textContent !== s) sub.textContent = s;
+}
+/* Ausschnitt = echtes Abbild des Fensters, samt Pfeil, Nummern, Marker und Schwärzung */
+function abbild(l, t0, w, h){
+  const platz = $("#shot .foto").clientWidth - 26, m = Math.min(1, platz / w);
+  const kopie = blatt.cloneNode(true), halter = document.createElement("span");
+  kopie.removeAttribute("id"); kopie.querySelector("#wahl").remove();
+  kopie.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+  Object.assign(kopie.style, {position: "absolute", width: blatt.offsetWidth + "px", background: "#F6F5FA", color: "#1B1924",
+    transformOrigin: "0 0", transform: `scale(${m}) translate(${-l}px,${-t0}px)`});
+  Object.assign(halter.style, {display: "block", position: "relative", overflow: "hidden", width: w * m + "px", height: h * m + "px", margin: "0 auto"});
+  halter.append(kopie);
+  $("#shot .foto .bild").replaceChildren(halter);
+}
+let geschickt = "";
+/* Selbst einen Ausschnitt aufziehen (Maus) */
+let zug = null;
+function zurueck(){ foto.classList.remove("eigen"); geschickt = ""; $("#shot .foto p").textContent = T("karte"); $$("#blatt .privat").forEach(e => e.classList.remove("an")); }
+const ort = e => { const r = blatt.getBoundingClientRect(); return [klemm((e.clientX - r.left) / r.width) * blatt.offsetWidth, klemm((e.clientY - r.top) / r.height) * blatt.offsetHeight]; };
+blatt.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; zug = {a: ort(e), b: ort(e)}; blatt.setPointerCapture(e.pointerId); });
+blatt.addEventListener("pointermove", e => {
+  if (!zug) return; zug.b = ort(e);
+  Object.assign(wahl.style, {display: "block", left: Math.min(zug.a[0], zug.b[0]) + "px", top: Math.min(zug.a[1], zug.b[1]) + "px",
+    width: Math.abs(zug.a[0] - zug.b[0]) + "px", height: Math.abs(zug.a[1] - zug.b[1]) + "px"});
+});
+blatt.addEventListener("pointerup", e => {
+  if (!zug) return;
+  const [a, b] = [zug.a, ort(e)]; zug = null; wahl.style.display = "none";
+  const w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]);
+  if (w < 30 || h < 20){ const z = document.elementFromPoint(e.clientX, e.clientY).closest(".privat"); if (z) z.classList.toggle("an"); return; }
+  abbild(Math.min(a[0], b[0]), Math.min(a[1], b[1]), w, h);
+  $("#shot .foto p").textContent = T("ausschnitt");
+  foto.classList.add("eigen");
+  const bl = $("#blitz"); bl.animate([{opacity: .8}, {opacity: 0}], 280);
+});
+$$("#shot .privat").forEach(z => z.addEventListener("click", e => { if (e.pointerType !== "mouse") z.classList.toggle("an"); }));
+
+
+/* ---------- Sprache und Laden-Knöpfe ---------- */
+const CODES = Object.keys(SPRACHEN);
+let lang = localStorage.getItem("heymira-lang") || (navigator.language || "en").slice(0, 2);
+if (!SPRACHEN[lang]) lang = "en";
+const T = k => TEXTE[k][CODES.indexOf(lang)];
+const LADEN = {vox: "https://apps.microsoft.com/detail/9PC6760ZHCW2", shot: "https://apps.microsoft.com/detail/9NKK1THDJV4P"};
+let uhr;
+$$("a.os").forEach(a => {
+  const mac = a.dataset.os === "mac";
+  a.href = mac ? "#ende" : LADEN[a.dataset.app];
+  a.rel = "noopener";
+  a.setAttribute("aria-label", a.dataset.app + "mira " + a.textContent);
+  if (mac) a.onclick = e => { e.preventDefault(); const h = $("#hinweis"); h.textContent = T("vorschau"); h.hidden = false; clearTimeout(uhr); uhr = setTimeout(() => h.hidden = true, 2500); };
+});
+const feld = $("#sprachfeld"), sk = $("#sprachknopf");
+for (const [k, n] of Object.entries(SPRACHEN)){
+  const e = document.createElement("button"); e.type = "button"; e.dataset.l = k; e.lang = k;
+  const c = document.createElement("small"); c.textContent = k.toUpperCase(); e.append(c, n);
+  e.onclick = () => { lang = k; localStorage.setItem("heymira-lang", k); feld.hidden = true; sk.setAttribute("aria-expanded", false); uebersetzen(); };
+  feld.append(e);
+}
+sk.onclick = e => { e.stopPropagation(); feld.hidden = !feld.hidden; $("#klapp").hidden = true; sk.setAttribute("aria-expanded", !feld.hidden); };
+addEventListener("click", e => { if (!feld.contains(e.target)){ feld.hidden = true; sk.setAttribute("aria-expanded", false); } });
+addEventListener("keydown", e => { if (e.key === "Escape") feld.hidden = true; });
+function uebersetzen(){
+  document.documentElement.lang = lang;
+  $("#kurz").textContent = lang.toUpperCase();
+  $$("#sprachfeld button").forEach(e => e.setAttribute("aria-current", e.dataset.l === lang));
+  $$("a[data-recht]").forEach(a => a.title = T(a.dataset.t));
+  $$("[data-t]").forEach(e => { e.textContent = T(e.dataset.t); e.dir = "auto"; });
+  storyBauen(); passen();
+}
+const klapp = $("#klapp"), auf = $("#laden");
+auf.onclick = e => { e.stopPropagation(); feld.hidden = true; klapp.hidden = !klapp.hidden; auf.setAttribute("aria-expanded", !klapp.hidden); };
+addEventListener("click", e => { if (!klapp.contains(e.target)) klapp.hidden = true; });
+addEventListener("keydown", e => { if (e.key === "Escape") klapp.hidden = true; });
+
+/* Über uns: Wörter leuchten beim Scrollen auf (ohne Leerzeichen: Zeichen für Zeichen) */
+let spans = [];
+const ueber = $("#ueber-text");
+function storyBauen(){
+  const k = ueber.querySelector("small"), text = T("story"), ohne = lang === "ja" || lang === "zh";
+  const teile = ohne ? [...text] : text.split(" ");
+  ueber.replaceChildren(k, ...teile.flatMap(w => { const s = document.createElement("span"); s.textContent = w; return ohne ? [s] : [s, " "]; }));
+  ueber.dir = lang === "ar" ? "rtl" : "ltr";
+  spans = [...ueber.querySelectorAll("span")];
+}
+const haus = $("#haus");
+$("#haus-auf").onclick = () => haus.showModal();
+$("#haus-zu").onclick = () => haus.close();
+haus.addEventListener("click", e => { if (e.target === haus) haus.close(); });
+const seher = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("da"); seher.unobserve(e.target); } }), {threshold: .2});
+$$(".karte").forEach((k, i) => { k.style.transitionDelay = (i % 3) * 90 + "ms"; seher.observe(k); k.addEventListener("transitionend", () => k.style.transitionDelay = "0ms"); });
+$$("[data-vorschau]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); a.textContent = "Noch nicht online (Vorschau)"; }));
+
+function passen(){
+  for (const id of ["vox", "shot"]){
+    const b = document.querySelector("#" + id + " .buehne"), z = b.querySelector(".szene");
+    z.style.zoom = 1;
+    const teile = [...b.children].filter(e => e.offsetParent !== null && getComputedStyle(e).position !== "absolute");
+    const gap = parseFloat(getComputedStyle(b).rowGap) || 0, rand = parseFloat(getComputedStyle(b).paddingTop) + parseFloat(getComputedStyle(b).paddingBottom);
+    const braucht = teile.reduce((a, e) => a + e.offsetHeight, 0) + gap * (teile.length - 1) + rand;
+    const zuviel = braucht - b.clientHeight;
+    if (zuviel > 0) z.style.zoom = Math.max(.55, (z.offsetHeight - zuviel - 4) / z.offsetHeight);
+  }
+}
+addEventListener("resize", passen);
+if (document.fonts) document.fonts.ready.then(passen);
+function bild(ms){
+  const dt = vorher === null ? 0 : Math.min(.05, (ms - vorher) / 1000);
+  vorher = ms; seit += dt; if (!still && !ruhig) t += dt;
+  mx += ((ruhig || still ? 0 : zmx) - mx) * .06; my += ((ruhig || still ? 0 : zmy) - my) * .06;
+  for (const id of Object.keys(P)){
+    const el = sek(id), r = el.getBoundingClientRect(), buehne = el.querySelector(".buehne");
+    const ziel = ruhig ? 1 : klemm(-r.top / Math.max(1, el.offsetHeight - innerHeight));
+    P[id] += (ziel - P[id]) * .14;
+    // Inhalte blenden beim Kapitelwechsel weich ein und aus
+    const rein = id === "start" ? 1 : klemm(1.6 - 2.2 * r.top / innerHeight);
+    const raus = klemm(r.bottom / innerHeight * 2.4 - 1.4);
+    buehne.style.opacity = Math.min(rein, raus);
+  }
+  $$(".grund").forEach(g => {
+    const e = klemm(1 - sek(g.dataset.von).getBoundingClientRect().top / innerHeight);
+    g.style.clipPath = e >= 1 ? "none" : `circle(${weich(e) * 135}vmax at 90% 60%)`;
+  });
+  const dunkel = klemm(sek("vox").getBoundingClientRect().top / innerHeight);
+  $$(".licht").forEach(l => l.style.opacity = Math.max(dunkel, klemm(1 - sek("stecker").getBoundingClientRect().top / innerHeight)) * .34);
+  const satz = T(P.start < .3 ? "s1" : P.start < .62 ? "s2" : "s3");
+  if ($("#start .sub").textContent !== satz) $("#start .sub").textContent = satz;
+  if (sek("vox").getBoundingClientRect().top < innerHeight && sek("vox").getBoundingClientRect().bottom > 0) vox(dt); else haelt = false;
+  const sr = sek("shot").getBoundingClientRect();
+  if (sr.top < innerHeight && sr.bottom > 0) shot(); else $("#blitz").style.opacity = 0;
+  const u = ueber.getBoundingClientRect();
+  const anteil = ruhig ? 1 : klemm((innerHeight * .8 - u.top) / (u.height * .7));
+  spans.forEach((s, i) => s.classList.toggle("hell", i < anteil * spans.length));
+  const st = $("#stecker").getBoundingClientRect(), weit = ruhig ? 1 : klemm((innerHeight * .75 - st.top) / (innerHeight * .75));
+  $$("#stecker p").forEach((e, i) => e.classList.toggle("hell", weit > .2 + i * .3));
+  linie();
+  requestAnimationFrame(bild);
+}
+uebersetzen();
+requestAnimationFrame(bild);
+</script>
 </body>
 </html>
